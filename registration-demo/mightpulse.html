@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="ar-AE" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex"><title>تجربة ملف اللاعب | SaifKS</title>
+<style>
+  :root {
+    font: 16px/1.65 system-ui, sans-serif;
+    color: #edf4fa;
+    background: #0c121b;
+    --surface: #151f2d;
+    --line: #344357;
+    --muted: #b5c2d1;
+    --accent: #f2c478;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  main { width: min(100% - 2rem, 720px); margin: clamp(1.5rem, 7vw, 5rem) auto; }
+  header { margin-bottom: 1.5rem; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.3; }
+  h2 { font-size: 1.35rem; }
+  .brand { color: var(--accent); font-family: ui-monospace, monospace; margin-bottom: .4rem; }
+  .hint { color: var(--muted); margin-top: .55rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; padding: clamp(1rem, 5vw, 2rem); }
+  fieldset { border: 0; padding: 0; margin: 1.2rem 0 0; min-width: 0; }
+  label { display: block; margin-bottom: .3rem; }
+  input { display: block; width: 100%; margin-bottom: .95rem; padding: .75rem; background: #101824; color: inherit; border: 1px solid var(--line); border-radius: .55rem; font: inherit; }
+  button { background: transparent; border: 1px solid var(--line); border-radius: .55rem; color: inherit; font: inherit; font-weight: 650; padding: .55rem .9rem; min-height: 44px; cursor: pointer; }
+  button:disabled { opacity: .65; cursor: wait; }
+  .primary { background: var(--accent); color: #21180c; border-color: var(--accent); }
+  .actions, .views { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .views { margin-bottom: 1rem; }
+  .views button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  :focus-visible { outline: 2px solid #8ed9ff; outline-offset: 3px; }
+  .feedback { color: #bce7ff; margin-top: .9rem; }
+  .feedback:empty { display: none; }
+  .feedback[data-kind="error"] { color: #ffc4c4; }
+  ul { list-style: none; margin: .95rem 0 0; padding: 0; }
+  li { border-top: 1px solid var(--line); padding: .8rem 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .7rem; }
+  .state { color: var(--muted); margin-inline-start: .6rem; }
+  .lookup-action { margin-bottom: .95rem; }
+  .profile { display: flex; align-items: center; gap: .75rem; padding: .65rem 0; }
+  .profile p { color: var(--muted); font-size: .9rem; }
+  .profile-preview { border-block: 1px solid var(--line); margin: 0 0 1rem; }
+  .avatar { flex: 0 0 auto; display: grid; place-items: center; font-weight: 750; color: #101823; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); }
+  .avatar img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand"><bdi>SaifKS / KINGSHOT</bdi></p>
+    <h1>دخول غرفة العمليات</h1>
+    <p class="hint">استرجع اسمك وصورتك من MightPulse باستخدام رقم الحاكم. طلبات الموافقة في هالتجربة تبقى في نفس المتصفح.</p>
+    <noscript><p class="hint">افتح ملف HTML في متصفح يدعم JavaScript لتشغيل الأزرار. عرض الملف في GitHub يعرض الكود.</p></noscript>
+    <p id="storage-notice" class="hint" role="status" hidden>التخزين غير متاح. تقدر تجرّب الواجهتين، والطلبات بتختفي إذا سكّرت الصفحة أو حدّثتها.</p>
+  </header>
+  <nav class="views" aria-label="واجهات التجربة">
+    <button type="button" data-view="player" aria-controls="player" aria-pressed="true">واجهة اللاعب</button>
+    <button type="button" data-view="approval" aria-controls="approval" aria-pressed="false">محاكاة لوحة الموافقات</button>
+  </nav>
+  <section id="player" class="card" aria-labelledby="player-title">
+    <h2 id="player-title">حساب اللاعب</h2>
+    <form id="access">
+      <fieldset id="fields">
+        <label for="governor-id"><bdi>Governor ID</bdi></label>
+        <input id="governor-id" dir="ltr" name="governorId" type="text" inputmode="numeric" autocomplete="off" required maxlength="24" placeholder="Governor ID">
+        <div id="profile-preview" class="profile-preview" aria-live="polite" hidden></div>
+        <button type="button" id="lookup-profile" class="lookup-action">جلب اسم اللاعب وصورته</button>
+        <div id="registration-fields">
+        <label for="player-password">كلمة مرور التجربة</label>
+        <input id="player-password" name="password" type="password" autocomplete="off" required maxlength="128">
+        <div class="actions">
+          <button type="submit" class="primary" value="register" name="action">إرسال طلب تسجيل</button>
+          <button type="submit" value="login" name="action">دخول</button>
+        </div>
+        </div>
+      </fieldset>
+    </form>
+    <p id="player-feedback" class="feedback" role="status"></p>
+    <div id="signed-in" hidden>
+      <p class="hint">تم تسجيل الدخول.</p>
+      <div id="active-profile"></div>
+      <button id="sign-out" type="button">تسجيل الخروج</button>
+    </div>
+  </section>
+  <section id="approval" class="card" aria-labelledby="approval-title" hidden>
+    <h2 id="approval-title">طلبات التسجيل</h2>
+    <p class="hint">بدّل لهالواجهة عشان تجرّب قبول أو رفض الطلب اللي سجلته.</p>
+    <p id="approval-feedback" class="feedback" role="status"></p>
+    <p id="empty-list" class="hint">ما فيه طلبات تسجيل.</p>
+    <ul id="requests" aria-label="الحسابات"></ul>
+  </section>
+</main>
+<script>
+  "use strict";
+
+  const storageKey = "saifks-player-access-live-preview-v1";
+  const serviceOrigin = "https://kingshot-registration-lab.weedylodge32.chatgpt.site";
+  const governorIdPattern = /^\d{6,20}$/;
+  const crossSite = location.origin !== serviceOrigin;
+  const lookupErrors = {
+    invalid_id: "اكتب رقم حاكم صحيح من ٦ إلى ٢٠ خانة.",
+    player_not_found: "ما لقينا ملف لهالرقم في MightPulse.",
+    lookup_not_configured: "البحث الحقيقي بانتظار إعداد مفتاح MightPulse في الخادم.",
+    lookup_key_rejected: "MightPulse ما قبل مفتاح الخادم.",
+    lookup_limited: "تم الوصول لحد البحث. جرّب مرة ثانية بعد شوي."
+  };
+  let selected = null;
+  let lookupVersion = 0;
+  const states = { pending: "بانتظار الموافقة", approved: "مقبول", rejected: "مرفوض" };
+  const form = document.querySelector("#access");
+  const fields = document.querySelector("#fields");
+  const idInput = document.querySelector("#governor-id");
+  const passwordInput = document.querySelector("#player-password");
+  const playerFeedback = document.querySelector("#player-feedback");
+  const approvalFeedback = document.querySelector("#approval-feedback");
+  const signedIn = document.querySelector("#signed-in");
+  const requests = document.querySelector("#requests");
+  const emptyList = document.querySelector("#empty-list");
+  const viewButtons = [...document.querySelectorAll("[data-view]")];
+  const lookupButton = document.querySelector("#lookup-profile");
+  const profilePreview = document.querySelector("#profile-preview");
+  const activeProfile = document.querySelector("#active-profile");
+
+  let storedRequests = "[]";
+  let usePageMemory = false;
+
+  function showStorageNotice() {
+    usePageMemory = true;
+    document.querySelector("#storage-notice").hidden = false;
+  }
+
+  function readRequests() {
+    if (!usePageMemory) {
+      try {
+        storedRequests = localStorage.getItem(storageKey) || "[]";
+      } catch {
+        showStorageNotice();
+      }
+    }
+    return JSON.parse(storedRequests);
+  }
+
+  function saveRequests(accounts) {
+    storedRequests = JSON.stringify(accounts);
+    if (!usePageMemory) {
+      try {
+        localStorage.setItem(storageKey, storedRequests);
+      } catch {
+        showStorageNotice();
+      }
+    }
+  }
+
+  function report(element, message, kind = "info") {
+    element.textContent = message;
+    element.dataset.kind = kind;
+  }
+
+  function hex(bytes) {
+    return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function derivePassword(password, salt) {
+    const key = await crypto.subtle.importKey(
+      "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]
+    );
+    const saltBytes = Uint8Array.from(salt.match(/../g), value => Number.parseInt(value, 16));
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations: 600_000 }, key, 256
+    );
+    return hex(new Uint8Array(bits));
+  }
+
+  function normalizeId(value) {
+    return value.trim().replace(/[٠-٩۰-۹]/g, digit =>
+      String(digit.charCodeAt(0) - (digit <= "٩" ? 0x660 : 0x6f0))
+    );
+  }
+
+  function profileCard(id, profile) {
+    const card = document.createElement("div");
+    card.className = "profile";
+    const details = document.createElement("div");
+    const name = document.createElement("strong");
+    name.dir = "auto";
+    name.textContent = profile?.name || "لاعب";
+    const identity = document.createElement("p");
+    const number = document.createElement("bdi");
+    number.textContent = id;
+    identity.append("Governor ID ", number);
+    if (profile) {
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = Array.from(profile.name)[0] || "•";
+      if (profile.avatarUrl) {
+        const picture = document.createElement("img");
+        picture.src = profile.avatarUrl;
+        picture.alt = "";
+        picture.referrerPolicy = "no-referrer";
+        picture.addEventListener("error", () => picture.remove(), { once: true });
+        avatar.append(picture);
+      }
+      card.append(avatar);
+      if (profile.kingdom) identity.append(" · المملكة ", profile.kingdom);
+    }
+    details.append(name, identity);
+    card.append(details);
+    return card;
+  }
+
+  function showProfile(id, profile) {
+    profilePreview.hidden = !profile;
+    profilePreview.replaceChildren();
+    if (profile) profilePreview.append(profileCard(id, profile));
+  }
+
+  async function fetchProfile(id) {
+    if (!governorIdPattern.test(id)) {
+      report(playerFeedback, lookupErrors.invalid_id, "error");
+      return null;
+    }
+    if (crossSite) {
+      const preview = new URL(serviceOrigin);
+      preview.hash = new URLSearchParams({ id }).toString();
+      location.assign(preview);
+      return null;
+    }
+    if (selected?.id === id) return selected.profile;
+    const version = ++lookupVersion;
+    report(playerFeedback, "يدوّر على ملف اللاعب…");
+    try {
+      const response = await fetch("/api/player-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ governorId: id })
+      });
+      const data = await response.json();
+      if (version !== lookupVersion || normalizeId(idInput.value) !== id) return null;
+      if (!response.ok || data.governorId !== id || !data.profile?.name) {
+        report(playerFeedback, lookupErrors[data.error] || "تعذّر جلب ملف اللاعب الحين.", "error");
+        return null;
+      }
+      selected = { id, profile: data.profile };
+      showProfile(id, data.profile);
+      report(playerFeedback, "");
+      return data.profile;
+    } catch {
+      if (version === lookupVersion) report(playerFeedback, "تعذّر الاتصال بخدمة البحث.", "error");
+      return null;
+    }
+  }
+
+  function setSignedIn(account) {
+    activeProfile.replaceChildren();
+    if (account) activeProfile.append(profileCard(account.id, account.profile));
+    form.hidden = Boolean(account);
+    signedIn.hidden = !account;
+  }
+
+  async function register(id, password) {
+    if (readRequests().some(account => account.id === id)) {
+      report(playerFeedback, "هالرقم مسجّل في التجربة. جرّب زر دخول لمعرفة حالة حسابك.");
+      return;
+    }
+
+    const profile = await fetchProfile(id);
+    if (!profile) return;
+
+    const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+    const verifier = await derivePassword(password, salt);
+    const accounts = readRequests();
+    if (accounts.some(account => account.id === id)) {
+      report(playerFeedback, "هالرقم مسجّل في التجربة. جرّب زر دخول لمعرفة حالة حسابك.");
+      return;
+    }
+
+    accounts.unshift({ id, profile, salt, verifier, status: "pending" });
+    saveRequests(accounts);
+    report(playerFeedback, "وصل طلب التسجيل باسم " + profile.name + ". تقدر تدخل عقب الموافقة.");
+    renderRequests();
+  }
+
+  async function login(id, password) {
+    const account = readRequests().find(entry => entry.id === id);
+    if (!account || await derivePassword(password, account.salt) !== account.verifier) {
+      report(playerFeedback, "رقم الحاكم أو كلمة المرور غير صحيحة.", "error");
+      return;
+    }
+
+    const latest = readRequests().find(entry => entry.id === id);
+    if (latest?.status !== "approved") {
+      report(playerFeedback, latest?.status === "rejected" ? "طلب تسجيلك مرفوض." : "طلبك للحين بانتظار الموافقة.");
+      return;
+    }
+
+    report(playerFeedback, "");
+    setSignedIn(latest);
+  }
+
+  function decide(id, status) {
+    const accounts = readRequests();
+    const account = accounts.find(entry => entry.id === id);
+    if (account?.status !== "pending") {
+      renderRequests();
+      return;
+    }
+    account.status = status;
+    saveRequests(accounts);
+    report(approvalFeedback, status === "approved" ? "تم قبول الطلب." : "تم رفض الطلب.");
+    renderRequests();
+  }
+
+  function renderRequests() {
+    const accounts = readRequests();
+    requests.replaceChildren();
+    emptyList.hidden = Boolean(accounts.length);
+
+    for (const account of accounts) {
+      const row = document.createElement("li");
+      const summary = document.createElement("div");
+      const profile = profileCard(account.id, account.profile);
+      const state = document.createElement("span");
+      state.className = "state";
+      state.textContent = states[account.status];
+      summary.append(profile, state);
+      row.append(summary);
+
+      if (account.status === "pending") {
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        for (const [status, label] of [["approved", "قبول"], ["rejected", "رفض"]]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = label;
+          button.setAttribute("aria-label", label + " طلب " + account.id);
+          button.addEventListener("click", () => {
+            try {
+              decide(account.id, status);
+              approvalFeedback.tabIndex = -1;
+              approvalFeedback.focus();
+            } catch {
+              report(approvalFeedback, "تعذّر حفظ القرار في هالمتصفح.", "error");
+            }
+          });
+          actions.append(button);
+        }
+        row.append(actions);
+      }
+
+      requests.append(row);
+    }
+  }
+
+  idInput.addEventListener("input", () => {
+    if (selected?.id === normalizeId(idInput.value)) return;
+    lookupVersion++;
+    selected = null;
+    showProfile("", null);
+    report(playerFeedback, "");
+  });
+
+  lookupButton.addEventListener("click", async () => {
+    lookupButton.disabled = true;
+    try {
+      await fetchProfile(normalizeId(idInput.value));
+    } finally {
+      lookupButton.disabled = false;
+    }
+  });
+
+  if (crossSite) {
+    document.querySelector("#registration-fields").hidden = true;
+    passwordInput.disabled = true;
+    viewButtons[1].hidden = true;
+    report(playerFeedback, "البحث يفتح لك معاينة SaifKS الخاصة عشان تكمل تجربة التسجيل.");
+  } else {
+    const startingId = new URLSearchParams(location.hash.slice(1)).get("id") || "";
+    if (governorIdPattern.test(startingId)) {
+      idInput.value = startingId;
+      fetchProfile(startingId);
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const id = normalizeId(idInput.value);
+    if (crossSite) {
+      await fetchProfile(id);
+      return;
+    }
+    if (!governorIdPattern.test(id)) {
+      report(playerFeedback, lookupErrors.invalid_id, "error");
+      idInput.focus();
+      return;
+    }
+
+    const password = passwordInput.value;
+    fields.disabled = true;
+    report(playerFeedback, "");
+    try {
+      if (!globalThis.crypto?.subtle) {
+        report(playerFeedback, "افتح التجربة من localhost أو سياق HTTPS.", "error");
+        return;
+      }
+      const action = event.submitter?.value === "login" ? login : register;
+      await action(id, password);
+    } catch {
+      report(playerFeedback, "تعذّر إكمال العملية. تأكد إن المتصفح يسمح بالتخزين المحلي.", "error");
+    } finally {
+      fields.disabled = false;
+      passwordInput.value = "";
+      if (!signedIn.hidden) document.querySelector("#sign-out").focus();
+    }
+  });
+
+  for (const button of viewButtons) {
+    button.addEventListener("click", () => {
+      for (const target of viewButtons) {
+        const active = target === button;
+        target.setAttribute("aria-pressed", String(active));
+        document.getElementById(target.dataset.view).hidden = !active;
+      }
+      if (button.dataset.view === "approval") {
+        try {
+          renderRequests();
+        } catch {
+          report(approvalFeedback, "تعذّر قراءة الطلبات من هالمتصفح.", "error");
+        }
+      }
+    });
+  }
+
+  document.querySelector("#sign-out").addEventListener("click", () => {
+    setSignedIn("");
+    report(playerFeedback, "سجّلت خروجك.");
+    idInput.focus();
+  });
+</script>
+</body>
+</html>
