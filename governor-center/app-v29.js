@@ -230,7 +230,7 @@ function ensureTabBuilt(tab){
   if(tab==="gear"&&!built.gear){buildGearCards();built.gear=true;}
   if(tab==="charms"&&!built.charms){buildCharmCards();built.charms=true;}
   if(tab==="infusion"&&!built.infusion){
-    window.SaifKSInfusion.mount(gearDB.slots,tr,nameOf);
+    window.SaifKSInfusion.mount(gearDB.slots,tr,nameOf,copyText);
     built.infusion=true;
   }
 }

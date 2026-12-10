@@ -2,22 +2,21 @@
   "use strict";
 
   const MAX_LEVEL = 100;
-  const CAPS = [50, 60, 70, 80, 90, 100];
   const MATERIALS = ["satin", "threads", "visionMaterial"];
   const OWNED_IDS = ["infusionSatin", "infusionThreads", "infusionVision"];
   const STORAGE_KEY = "saifksGovernorInfusionV1";
   const LABELS = {
-    en: ["Gear Infusion", "Choose the current and target Infusion level for each piece. Enter your materials once to calculate what is missing.", "Unlocked level cap (set it to match your game)", "Default cap: 50. Higher targets up to 100 are for planning until unlocked. Costs and unlock stages are based on community data.", "Piece stat bonus", "Above your selected cap — planning only"],
-    ar: ["تقوية العتاد", "اختر مستوى التقوية الحالي والهدف لكل قطعة. أدخل مخزونك مرة واحدة لحساب المواد الناقصة.", "حد التقوية المفتوح (اختر الحد الظاهر في لعبتك)", "الحد الافتراضي: 50. يمكنك التخطيط حتى 100 قبل فتح المستويات. التكاليف ومراحل الفتح مبنية على بيانات المجتمع.", "زيادة إحصائيات القطعة", "أعلى من الحد المختار — للتخطيط فقط"],
-    tr: ["Ekipman Güçlendirme", "Her parça için mevcut ve hedef güçlendirme seviyesini seçin. Eksikleri hesaplamak için elinizdeki malzemeleri girin.", "Açık seviye sınırı (oyununuzla eşleştirin)", "Varsayılan sınır: 50. Seviye 100’e kadar plan yapabilirsiniz. Maliyetler ve açılma aşamaları topluluk verilerine dayanır.", "Parça özellik bonusu", "Seçilen sınırın üzerinde — yalnızca planlama"],
-    fr: ["Infusion d’équipement", "Choisissez le niveau actuel et le niveau cible pour chaque pièce. Indiquez votre stock pour calculer les matériaux manquants.", "Plafond débloqué (selon votre jeu)", "Plafond par défaut : 50. Les niveaux supérieurs jusqu’à 100 sont planifiables. Les coûts et paliers proviennent de données communautaires.", "Bonus de la pièce", "Au-delà du plafond choisi — planification uniquement"],
-    es: ["Infusión de equipo", "Elige el nivel actual y el objetivo para cada pieza. Introduce tu inventario para calcular los materiales que faltan.", "Límite desbloqueado (según tu juego)", "Límite predeterminado: 50. Puedes planificar hasta el nivel 100. Los costes y desbloqueos se basan en datos de la comunidad.", "Bonificación de la pieza", "Por encima del límite elegido — solo planificación"],
-    de: ["Ausrüstungsinfusion", "Wähle für jedes Teil die aktuelle Stufe und die Zielstufe. Gib deinen Vorrat ein, um fehlende Materialien zu berechnen.", "Freigeschaltete Stufengrenze (wie im Spiel)", "Standardgrenze: 50. Höhere Stufen bis 100 dienen der Planung. Kosten und Freischaltungen basieren auf Community-Daten.", "Wertebonus des Teils", "Über der gewählten Grenze — nur zur Planung"],
-    ko: ["장비 주입", "장비별 현재 레벨과 목표 레벨을 선택하세요. 보유 재료를 입력하면 부족한 수량을 확인할 수 있습니다.", "해제된 레벨 상한 (게임에 맞게 설정)", "기본 상한은 50입니다. 최대 100까지 계획할 수 있습니다. 비용과 해제 단계는 커뮤니티 자료를 기반으로 합니다.", "장비 능력치 보너스", "선택한 상한 초과 — 계획용"],
-    ja: ["装備注入", "装備ごとの現在レベルと目標レベルを選び、所持素材を入力すると不足分を計算できます。", "解放済みの上限（ゲームに合わせて設定）", "既定の上限は50です。100まで計画できます。費用と解放段階はコミュニティのデータに基づきます。", "装備ステータスボーナス", "設定上限を超えています — 計画用"],
-    zh: ["装备灌注", "选择每件装备的当前灌注等级和目标等级。输入库存即可计算缺少的材料。", "已解锁等级上限（以游戏内为准）", "默认上限为50。可提前规划至100级。消耗和解锁阶段基于社区数据。", "单件属性加成", "超出所选上限 — 仅供规划"]
+    en: ["Gear Infusion", "Infusion raises the gear stats of each piece. Choose the current and target levels from 0 to 100 and enter your inventory to calculate missing materials.", "Gear stat increase"],
+    ar: ["الإشباع", "الإشباع يرفع سمات العتاد لكل قطعة. اختر مستوى الإشباع الحالي والهدف من 0 إلى 100، وأدخل مخزونك لحساب المواد الناقصة.", "زيادة سمات العتاد"],
+    tr: ["Ekipman Güçlendirme", "Her parça için 0–100 arasında mevcut ve hedef seviyeyi seçin. Eksikleri hesaplamak için malzeme miktarlarını girin.", "Parça özellik bonusu"],
+    fr: ["Infusion d’équipement", "Choisissez les niveaux actuel et cible de chaque pièce, de 0 à 100. Indiquez votre stock pour calculer les matériaux manquants.", "Bonus de la pièce"],
+    es: ["Infusión de equipo", "Elige los niveles actual y objetivo de cada pieza, de 0 a 100. Introduce tu inventario para calcular los materiales que faltan.", "Bonificación de la pieza"],
+    de: ["Ausrüstungsinfusion", "Wähle für jedes Teil die aktuelle und die Zielstufe von 0 bis 100. Gib deinen Vorrat ein, um fehlende Materialien zu berechnen.", "Wertebonus des Teils"],
+    ko: ["장비 주입", "장비별 현재 및 목표 레벨을 0에서 100까지 선택하세요. 보유 재료를 입력하면 부족한 수량을 확인할 수 있습니다.", "장비 능력치 보너스"],
+    ja: ["装備注入", "装備ごとの現在レベルと目標レベルを0〜100で選び、所持素材を入力すると不足分を計算できます。", "装備ステータスボーナス"],
+    zh: ["装备灌注", "选择每件装备当前和目标灌注等级（0–100）。输入库存即可计算缺少的材料。", "单件属性加成"]
   };
-  const KEYS = ["infusionTab", "infusionDesc", "infusionCap", "infusionNote", "infusionBonus", "infusionLocked"];
+  const KEYS = ["infusionTab", "infusionDesc", "infusionBonus"];
   const label = (lang, key) => (LABELS[lang] || LABELS.en)[KEYS.indexOf(key)] ?? key;
   const integer = (value, max = Number.MAX_SAFE_INTEGER) => {
     const n = Number(value);
@@ -47,8 +46,22 @@
   function shortfall(required, owned) {
     return required.map((value, i) => Math.max(0, value - integer(owned[i])));
   }
+  function formatSummary(pieces, owned, translate, language) {
+    const number = new Intl.NumberFormat(language);
+    const total = totalCost(pieces);
+    const remaining = shortfall(total, owned);
+    const lines = [translate("infusionTab")];
+    const selected = pieces.filter(piece => piece.target > piece.current);
+    if (selected.length) {
+      lines.push("", ...selected.map(piece => piece.name + ": " + number.format(piece.current) + " → " + number.format(piece.target)));
+    }
+    lines.push("", ...MATERIALS.map((material, i) =>
+      translate(material) + ": " + translate("required") + " " + number.format(total[i]) +
+      " | " + translate("remaining") + " " + number.format(remaining[i])));
+    return lines.join("\n");
+  }
 
-  let tr, nameOf, slots, model, cards, summary, capInput, entries;
+  let tr, nameOf, slots, model, cards, summary, entries;
   const byId = id => document.getElementById(id);
   function element(tag, parent, text, className) {
     const node = document.createElement(tag);
@@ -60,23 +73,23 @@
   function save() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(model)); } catch { /* calculator still works */ }
   }
-  function mount(gearSlots, translate, translateName) {
+  function fillLevels(select, first, selected) {
+    select.replaceChildren();
+    for (let lvl = first; lvl <= MAX_LEVEL; lvl++) {
+      const option = element("option", select, String(lvl));
+      option.value = String(lvl);
+    }
+    select.value = String(selected);
+  }
+  function mount(gearSlots, translate, translateName, copyText) {
     tr = translate;
     nameOf = translateName;
     slots = gearSlots;
     let saved;
     try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch { /* use defaults */ }
-    const savedCap = Number(saved?.cap);
-    model = {cap: CAPS.includes(savedCap) ? savedCap : 50, owned: [], pieces: {}};
+    model = {owned: [], pieces: {}};
     cards = byId("infusionCards");
     summary = byId("infusionSummary");
-    capInput = byId("infusionCap");
-    capInput.value = String(model.cap);
-    capInput.addEventListener("change", () => {
-      model.cap = CAPS.includes(Number(capInput.value)) ? Number(capInput.value) : 50;
-      save();
-      render();
-    });
     OWNED_IDS.forEach((id, i) => {
       const input = byId(id);
       model.owned[i] = integer(saved?.owned?.[i]);
@@ -94,28 +107,27 @@
       const card = element("article", cards, undefined, "infusion-piece");
       const title = element("h3", card);
       const fields = element("div", card, undefined, "resource-grid two");
-      const inputs = ["current", "target"].map(key => {
+      const fieldsByLevel = ["current", "target"].map(key => {
         const wrap = element("label", fields);
         const caption = element("span", wrap);
-        const input = element("input", wrap);
-        input.type = "number";
-        input.inputMode = "numeric";
-        input.step = "1";
-        input.min = "0";
-        input.max = String(MAX_LEVEL);
-        input.value = piece[key];
-        input.addEventListener("change", () => {
-          piece[key] = level(input.value);
+        const select = element("select", wrap, undefined, "stage-select");
+        fillLevels(select, key === "current" ? 0 : piece.current, piece[key]);
+        select.addEventListener("change", () => {
+          piece[key] = level(select.value);
           piece.target = Math.max(piece.current, piece.target);
-          inputs.forEach(([field], i) => { field.value = piece[i === 0 ? "current" : "target"]; });
+          if (key === "current") fillLevels(fieldsByLevel[1][0], piece.current, piece.target);
+          else select.value = String(piece.target);
           save();
           render();
         });
-        return [input, caption];
+        return [select, caption];
       });
       const result = element("p", card);
-      const warning = element("p", card);
-      return {slot, piece, title, inputs, result, warning};
+      return {slot, piece, title, fieldsByLevel, result};
+    });
+    byId("copyInfusion").addEventListener("click", () => {
+      const pieces = entries.map(({slot, piece}) => ({...piece, name: nameOf(slot.id, slot.name)}));
+      copyText(formatSummary(pieces, model.owned, tr, document.documentElement.lang));
     });
   }
   function render() {
@@ -123,19 +135,16 @@
     const lang = document.documentElement.lang;
     const number = new Intl.NumberFormat(lang);
     const percent = new Intl.NumberFormat(lang, {maximumFractionDigits: 1, style: "percent", signDisplay: "always"});
-    for (const {slot, piece, title, inputs, result, warning} of entries) {
+    for (const {slot, piece, title, fieldsByLevel, result} of entries) {
       const name = nameOf(slot.id, slot.name);
       title.textContent = name;
-      inputs.forEach(([input, caption], i) => {
+      fieldsByLevel.forEach(([select, caption], i) => {
         const labelText = tr(i === 0 ? "current" : "target");
         caption.textContent = labelText;
-        input.setAttribute("aria-label", name + " — " + labelText);
+        select.setAttribute("aria-label", name + " — " + labelText);
       });
-      inputs[1][0].min = String(piece.current);
       const gain = lvl => percent.format(lvl * 0.015);
       result.textContent = tr("infusionBonus") + ": " + gain(piece.current) + " → " + gain(piece.target);
-      warning.hidden = piece.target <= model.cap;
-      warning.textContent = tr("infusionLocked");
     }
     const total = totalCost(entries.map(entry => entry.piece));
     const remaining = shortfall(total, model.owned);
@@ -148,7 +157,7 @@
     });
   }
 
-  const api = {label, cost, totalCost, shortfall, mount, render};
+  const api = {label, cost, totalCost, shortfall, formatSummary, mount, render};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.SaifKSInfusion = api;
 })();

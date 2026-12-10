@@ -94,8 +94,6 @@ h1{margin:0 0 9px;font-size:clamp(35px,4.4vw,50px);line-height:1;letter-spacing:
 .tab.active{color:#211505;background:linear-gradient(180deg,#ffe08a,#d99a2b);box-shadow:0 8px 22px rgba(217,154,43,.2)}
 .panel{display:none}.panel.active{display:block}
 .tab{overflow-wrap:anywhere}
-.infusion-settings>label{max-width:25rem}
-.infusion-note{color:var(--muted);font-size:.875rem;line-height:1.55}
 .infusion-piece{padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:#0e2035}
 .infusion-piece h3{margin:0 0 10px;font-size:1rem}
 .infusion-piece p{margin:10px 0 0;color:var(--gold-soft);font-size:.875rem;line-height:1.5}
