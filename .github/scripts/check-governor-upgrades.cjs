@@ -5,7 +5,7 @@ const path = require("node:path");
 const directory = path.join(__dirname, "../../governor-center");
 const read = name => fs.readFileSync(path.join(directory, name), "utf8");
 const page = read("index.html");
-const scriptPath = page.match(/<script src="(app-v\d+\.js)"[^>]*><\/script>/)?.[1];
+const scriptPath = page.match(/<script src="(app-v\d+\.js)(?:\?[^"]*)?"[^>]*><\/script>/)?.[1];
 assert.ok(scriptPath, "Governor Center must load a versioned app script");
 const app = read(scriptPath);
 const metadata = JSON.parse(read("data/metadata.json"));
@@ -26,3 +26,18 @@ const charms = datasets.get("governor_charms");
 assert.ok(charms.length >= 90);
 assert.deepEqual(charms.slice(4, 10).map(row => row.level), [5, 5.1, 5.2, 5.3, 5.4, 6]);
 assert.equal(charms[89].level, 22);
+
+assert.match(page, /id="infusionPanel"/);
+assert.match(page, /src="infusion\.js\?[^"]+"/);
+const infusion = require(path.join(directory, "infusion.js"));
+assert.deepEqual(infusion.cost(0, 50), [1275000, 12750, 2550]);
+assert.deepEqual(infusion.cost(0, 80), [5307500, 53075, 10615]);
+assert.deepEqual(infusion.cost(0, 100), [20482500, 204825, 40965]);
+assert.deepEqual(infusion.cost(79, 80), [350000, 3500, 700]);
+assert.deepEqual(infusion.cost(40, 20), [0, 0, 0]);
+const fullSet = infusion.totalCost(Array(6).fill({current: 0, target: 50}));
+assert.deepEqual(fullSet, [7650000, 76500, 15300]);
+assert.deepEqual(infusion.shortfall(fullSet, [1000000, 100000, 300]), [6650000, 0, 15000]);
+for (const lang of ["en", "ar", "tr", "fr", "es", "de", "ko", "ja", "zh"]) {
+  assert.notEqual(infusion.label(lang, "infusionTab"), "infusionTab");
+}

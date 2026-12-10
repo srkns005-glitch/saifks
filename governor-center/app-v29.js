@@ -16,6 +16,7 @@ const defaultState = {
 let state;
 let gearDB, charmDB;
 const built={gear:false,charms:false};
+const governorTabs=["gear","infusion","charms"];
 
 const gearIcons = {hood:"♜",necklace:"◈",cloak:"◆",breeches:"▥",ring:"◉",staff:"⚚"};
 const charmIcons = {keenness:"✦",protection:"⬢",vision:"◉"};
@@ -52,7 +53,7 @@ function loadState(){
         if(item.target>=0) item.target=completedIndices[item.target]??item.current;
       });
     }
-    if(!["gear","charms"].includes(saved.activeTab)) saved.activeTab="gear";
+    if(!governorTabs.includes(saved.activeTab)) saved.activeTab="gear";
     if(!i18n[saved.language]) saved.language="en";
     const queryLanguage=new URLSearchParams(location.search).get("lang");
     if(i18n[queryLanguage]) saved.language=queryLanguage;
@@ -113,6 +114,7 @@ function tr(k){
   const language=state?.language??defaultState.language;
   if(k==="charm") return charmLabels[language]||charmLabels.en;
   if(k==="deploymentGain") return deploymentLabels[language]||deploymentLabels.en;
+  if(k.startsWith("infusion")) return window.SaifKSInfusion.label(language,k);
   return (i18n[language]||i18n.en)[k] ?? i18n.en[k] ?? k;
 }
 const names={
@@ -199,10 +201,15 @@ function setupTabs(){
       tabs[next].focus();setTab(tabs[next].dataset.tab);
     });
   });
-  setTab(state.activeTab||"gear");
+  setTab(location.hash==="#infusion"?"infusion":state.activeTab);
 }
 function setTab(tab){
-  if(!["gear","charms"].includes(tab)) tab="gear";
+  if(!governorTabs.includes(tab)) tab="gear";
+  if(tab!=="infusion" && location.hash==="#infusion"){
+    const url=new URL(location.href);
+    url.hash="";
+    history.replaceState(null,"",url);
+  }
   state.activeTab=tab; saveState();
   document.querySelectorAll(".tab").forEach(button=>{
     const active=button.dataset.tab===tab;
@@ -210,16 +217,22 @@ function setTab(tab){
     button.setAttribute("aria-selected",String(active));
     button.tabIndex=active?0:-1;
   });
-  ["gear","charms"].forEach(name=>{
+  governorTabs.forEach(name=>{
     const panel=document.getElementById(`${name}Panel`),active=name===tab;
     panel.classList.toggle("active",active);panel.hidden=!active;
   });
   ensureTabBuilt(tab);
-  tab==="gear"?renderGear():renderCharms();
+  if(tab==="gear") renderGear();
+  else if(tab==="charms") renderCharms();
+  else window.SaifKSInfusion.render();
 }
 function ensureTabBuilt(tab){
   if(tab==="gear"&&!built.gear){buildGearCards();built.gear=true;}
   if(tab==="charms"&&!built.charms){buildCharmCards();built.charms=true;}
+  if(tab==="infusion"&&!built.infusion){
+    window.SaifKSInfusion.mount(gearDB.slots,tr,nameOf);
+    built.infusion=true;
+  }
 }
 function rebuildVisibleCards(){
   if(built.gear) buildGearCards();
@@ -517,7 +530,7 @@ function renderCharms(){
     summaryBox(gainedStatLabel("health"),`${total.stat.toFixed(2)}%`)+
     summaryBox(gainedStatLabel("lethality"),`${total.stat.toFixed(2)}%`);
 }
-function renderAll(){applyLanguage();renderGear();renderCharms()}
+function renderAll(){applyLanguage();renderGear();renderCharms();if(built.infusion) window.SaifKSInfusion.render();}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1700)}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);toast(tr("copied"));}

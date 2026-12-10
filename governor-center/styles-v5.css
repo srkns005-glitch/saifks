@@ -85,7 +85,7 @@ h1{margin:0 0 9px;font-size:clamp(35px,4.4vw,50px);line-height:1;letter-spacing:
 .hero-copy>p:last-child{max-width:680px;margin:0;color:var(--muted);font-size:15px;line-height:1.65}
 
 .tabs{
-  position:sticky;top:78px;z-index:35;display:grid;grid-template-columns:1fr 1fr;gap:7px;
+  position:sticky;top:78px;z-index:35;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
   margin:16px 0 18px;padding:6px;border:1px solid rgba(255,255,255,.11);border-radius:15px;
   background:rgba(7,18,31,.91);box-shadow:0 12px 32px rgba(0,0,0,.18);backdrop-filter:blur(14px);
 }
@@ -93,6 +93,16 @@ h1{margin:0 0 9px;font-size:clamp(35px,4.4vw,50px);line-height:1;letter-spacing:
 .tab:hover{color:var(--text)}
 .tab.active{color:#211505;background:linear-gradient(180deg,#ffe08a,#d99a2b);box-shadow:0 8px 22px rgba(217,154,43,.2)}
 .panel{display:none}.panel.active{display:block}
+.tab{overflow-wrap:anywhere}
+.infusion-settings>label{max-width:25rem}
+.infusion-note{color:var(--muted);font-size:.875rem;line-height:1.55}
+.infusion-piece{padding:15px;border:1px solid var(--line);border-radius:var(--radius);background:#0e2035}
+.infusion-piece h3{margin:0 0 10px;font-size:1rem}
+.infusion-piece p{margin:10px 0 0;color:var(--gold-soft);font-size:.875rem;line-height:1.5}
+.infusion-summary-item{min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.infusion-summary-item h4,.infusion-summary-item p{margin:0 0 4px;overflow-wrap:anywhere}
+.infusion-summary-item p{color:var(--muted)}
+.infusion-summary-item bdi{color:var(--text);font-weight:800}
 .section-head{margin:22px 2px 13px}
 .section-head h2{margin:0 0 5px;font-size:24px}.section-head p{max-width:760px;margin:0;color:var(--muted);line-height:1.55}
 
