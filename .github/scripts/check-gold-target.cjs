@@ -19,7 +19,8 @@ const context = vm.createContext({
   Option: function Option(label, value) { return option(label, value); },
   document: {getElementById: id => ({plannerCurrent, plannerTarget})[id]}
 });
-for (const name of ["targetAllowed", "refreshPlannerTargetOptions"]) {
+vm.runInContext('let previousPlannerLevel="Base";', context);
+for (const name of ["targetAllowed", "targetAfterCurrentChange", "refreshPlannerTargetOptions"]) {
   const declaration = app.match(new RegExp("function " + name + "\\([\\s\\S]*?\\n\\}"));
   assert.ok(declaration, name);
   vm.runInContext(declaration[0], context);
@@ -35,4 +36,17 @@ plannerCurrent.value = "TG2";
 context.refreshPlannerTargetOptions();
 assert.deepEqual(plannerTarget.options.map(x => x.value), ["", "TG2"]);
 assert.equal(plannerTarget.value, "");
+assert.equal(context.targetAfterCurrentChange(levels, "TG1", "", "Base"), "TG1");
+assert.equal(context.targetAfterCurrentChange(levels, "TG2", "TG1", "TG1"), "TG2");
+assert.equal(context.targetAfterCurrentChange(levels, "TG1", "TG2", "30-1"), "TG2");
+assert.equal(context.targetAfterCurrentChange(levels, "TG1", "", "TG2"), "");
+plannerCurrent.value = "30-1";
+context.refreshPlannerTargetOptions();
+plannerCurrent.value = "TG1";
+context.refreshPlannerTargetOptions(true);
+assert.equal(plannerTarget.value, "TG1");
+plannerTarget.value = "TG2";
+plannerCurrent.value = "30-1";
+context.refreshPlannerTargetOptions(true);
+assert.equal(plannerTarget.value, "TG2");
 assert.match(app, /if\(start<0\|\|end<=start\) return;/);
