@@ -22,6 +22,12 @@ function targetAllowed(availableLevels,current,target){
   return targetIndex>=0 && targetIndex>=availableLevels.indexOf(current);
 }
 
+function targetAfterCurrentChange(availableLevels,current,target,previous){
+  if(targetAllowed(availableLevels,current,target)) return target;
+  const currentIndex=availableLevels.indexOf(current);
+  return currentIndex>=0 && currentIndex>availableLevels.indexOf(previous)?current:"";
+}
+
 const buildingTargetRefreshers=new Map();
 buildingNames.forEach(name=>{
   const availableLevels=levels.filter(level=>{
@@ -60,14 +66,18 @@ buildingNames.forEach(name=>{
     target.add(new Option(displayLevel(level),level));
   });
 
-  function refreshTargetOptions(){
+  let previousLevel=current.value;
+  function refreshTargetOptions(followCurrent=false){
     Array.from(target.options).forEach(option=>{
       option.disabled=Boolean(option.value)&&!targetAllowed(availableLevels,current.value,option.value);
     });
 
-    if(target.value && !targetAllowed(availableLevels,current.value,target.value)){
+    if(followCurrent){
+      target.value=targetAfterCurrentChange(availableLevels,current.value,target.value,previousLevel);
+    }else if(target.value && !targetAllowed(availableLevels,current.value,target.value)){
       target.value="";
     }
+    previousLevel=current.value;
   }
   buildingTargetRefreshers.set(name,refreshTargetOptions);
   refreshTargetOptions();
@@ -87,7 +97,7 @@ buildingNames.forEach(name=>{
   });
 
   current.addEventListener("change",()=>{
-    refreshTargetOptions();
+    refreshTargetOptions(true);
     calculate();
   });
 
@@ -333,12 +343,16 @@ function clearUpgradePlan(){
   saveState();
 }
 
-function refreshPlannerTargetOptions(){
+let previousPlannerLevel="Base";
+function refreshPlannerTargetOptions(followCurrent=false){
   const current=document.getElementById("plannerCurrent");
   const target=document.getElementById("plannerTarget");
   if(!current||!target) return;
 
-  const savedTarget=target.value;
+  const savedTarget=followCurrent
+    ?targetAfterCurrentChange(plannerLevels,current.value,target.value,previousPlannerLevel)
+    :target.value;
+  previousPlannerLevel=current.value;
   while(target.options.length){
     target.remove(0);
   }
@@ -370,7 +384,7 @@ function setupPlanner(){
   refreshPlannerTargetOptions();
 
   current.addEventListener("change",function(){
-    refreshPlannerTargetOptions();
+    refreshPlannerTargetOptions(true);
     saveState();
   });
 
