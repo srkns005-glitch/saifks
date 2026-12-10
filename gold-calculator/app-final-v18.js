@@ -17,6 +17,12 @@ function displayLevel(level){
 }
 
 
+function targetAllowed(availableLevels,current,target){
+  const targetIndex=availableLevels.indexOf(target);
+  return targetIndex>=0 && targetIndex>=availableLevels.indexOf(current);
+}
+
+const buildingTargetRefreshers=new Map();
 buildingNames.forEach(name=>{
   const availableLevels=levels.filter(level=>{
     if(level==="Base") return Boolean(BUILDING_DATA[name]["30-1"]);
@@ -50,26 +56,21 @@ buildingNames.forEach(name=>{
   const check=document.getElementById(name);
 
   availableLevels.forEach(level=>{
-    if(level==="Base") return;
-    current.add(new Option(displayLevel(level),level));
+    if(level!=="Base") current.add(new Option(displayLevel(level),level));
     target.add(new Option(displayLevel(level),level));
   });
 
   function refreshTargetOptions(){
-    const currentIndex=current.value ? availableLevels.indexOf(current.value) : -1;
-
     Array.from(target.options).forEach(option=>{
-      if(!option.value){
-        option.disabled=false;
-        return;
-      }
-      option.disabled=availableLevels.indexOf(option.value)<=currentIndex;
+      option.disabled=Boolean(option.value)&&!targetAllowed(availableLevels,current.value,option.value);
     });
 
-    if(target.value && availableLevels.indexOf(target.value)<=currentIndex){
+    if(target.value && !targetAllowed(availableLevels,current.value,target.value)){
       target.value="";
     }
   }
+  buildingTargetRefreshers.set(name,refreshTargetOptions);
+  refreshTargetOptions();
 
   check.addEventListener("change",()=>{
     block.classList.toggle("active",check.checked);
@@ -262,19 +263,22 @@ function setBuildingPlan(name,currentLevel,targetLevel){
   const block=checkbox.closest(".building");
 
   const needsUpgrade=Boolean(targetLevel)&&levelIndex(targetLevel)>levelIndex(currentLevel||"Base");
+  const keepTownLevel=name==="town"&&Boolean(targetLevel)&&targetLevel===currentLevel;
+  const selected=needsUpgrade||keepTownLevel;
 
-  checkbox.checked=needsUpgrade;
-  block.classList.toggle("active",needsUpgrade);
-  current.disabled=!needsUpgrade;
-  target.disabled=!needsUpgrade;
+  checkbox.checked=selected;
+  block.classList.toggle("active",selected);
+  current.disabled=!selected;
+  target.disabled=!selected;
 
-  if(needsUpgrade){
+  if(selected){
     current.value=currentLevel||"Base";
     target.value=targetLevel;
   }else{
     current.value="Base";
     target.value="";
   }
+  buildingTargetRefreshers.get(name)?.();
 }
 
 function generateUpgradePlan(){
@@ -282,7 +286,7 @@ function generateUpgradePlan(){
   const targetTown=document.getElementById("plannerTarget").value;
   const message=document.getElementById("plannerMessage");
 
-  if(plannerLevels.indexOf(targetTown)<=plannerLevels.indexOf(currentTown)){
+  if(!targetAllowed(plannerLevels,currentTown,targetTown)){
     message.textContent=translations[currentLanguage].invalidPlan;
     message.classList.add("error");
     return;
@@ -335,17 +339,14 @@ function refreshPlannerTargetOptions(){
   if(!current||!target) return;
 
   const savedTarget=target.value;
-  const currentIndex=plannerLevels.indexOf(current.value);
-
   while(target.options.length){
     target.remove(0);
   }
 
   target.add(new Option("—",""));
 
-  plannerLevels.forEach((level,index)=>{
-    if(level==="Base") return;
-    if(currentIndex>=0 && index<=currentIndex) return;
+  plannerLevels.forEach(level=>{
+    if(!targetAllowed(plannerLevels,current.value,level)) return;
     target.add(new Option(displayLevel(level),level));
   });
 
@@ -448,6 +449,7 @@ function restoreState(){
 
       current.value=saved.current||"Base";
       target.value=saved.target||"";
+      buildingTargetRefreshers.get(name)?.();
     });
   }catch(error){
     localStorage.removeItem(STORAGE_KEY);
