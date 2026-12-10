@@ -1,4 +1,4 @@
-const CACHE_NAME="saifks-gold-v13";
+const CACHE_NAME="saifks-gold-v14";
 const APP_SHELL=[
   "./index.html",
   "./style-final-v18.css",
