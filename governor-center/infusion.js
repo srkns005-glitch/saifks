@@ -6,8 +6,8 @@
   const OWNED_IDS = ["infusionSatin", "infusionThreads", "infusionVision"];
   const STORAGE_KEY = "saifksGovernorInfusionV1";
   const LABELS = {
-    en: ["Gear Infusion", "Choose the current and target Infusion levels for each piece from 0 to 100. Enter your inventory to calculate the missing materials.", "Piece stat bonus"],
-    ar: ["تشريب عتاد الحاكم", "اختر مستوى التشريب الحالي والهدف لكل قطعة من 0 إلى 100. أدخل مخزونك لحساب المواد الناقصة.", "زيادة إحصائيات القطعة"],
+    en: ["Gear Infusion", "Infusion raises the gear stats of each piece. Choose the current and target levels from 0 to 100 and enter your inventory to calculate missing materials.", "Gear stat increase"],
+    ar: ["الإشباع", "الإشباع يرفع سمات العتاد لكل قطعة. اختر مستوى الإشباع الحالي والهدف من 0 إلى 100، وأدخل مخزونك لحساب المواد الناقصة.", "زيادة سمات العتاد"],
     tr: ["Ekipman Güçlendirme", "Her parça için 0–100 arasında mevcut ve hedef seviyeyi seçin. Eksikleri hesaplamak için malzeme miktarlarını girin.", "Parça özellik bonusu"],
     fr: ["Infusion d’équipement", "Choisissez les niveaux actuel et cible de chaque pièce, de 0 à 100. Indiquez votre stock pour calculer les matériaux manquants.", "Bonus de la pièce"],
     es: ["Infusión de equipo", "Elige los niveles actual y objetivo de cada pieza, de 0 a 100. Introduce tu inventario para calcular los materiales que faltan.", "Bonificación de la pieza"],
@@ -46,6 +46,20 @@
   function shortfall(required, owned) {
     return required.map((value, i) => Math.max(0, value - integer(owned[i])));
   }
+  function formatSummary(pieces, owned, translate, language) {
+    const number = new Intl.NumberFormat(language);
+    const total = totalCost(pieces);
+    const remaining = shortfall(total, owned);
+    const lines = [translate("infusionTab")];
+    const selected = pieces.filter(piece => piece.target > piece.current);
+    if (selected.length) {
+      lines.push("", ...selected.map(piece => piece.name + ": " + number.format(piece.current) + " → " + number.format(piece.target)));
+    }
+    lines.push("", ...MATERIALS.map((material, i) =>
+      translate(material) + ": " + translate("required") + " " + number.format(total[i]) +
+      " | " + translate("remaining") + " " + number.format(remaining[i])));
+    return lines.join("\n");
+  }
 
   let tr, nameOf, slots, model, cards, summary, entries;
   const byId = id => document.getElementById(id);
@@ -67,7 +81,7 @@
     }
     select.value = String(selected);
   }
-  function mount(gearSlots, translate, translateName) {
+  function mount(gearSlots, translate, translateName, copyText) {
     tr = translate;
     nameOf = translateName;
     slots = gearSlots;
@@ -111,6 +125,10 @@
       const result = element("p", card);
       return {slot, piece, title, fieldsByLevel, result};
     });
+    byId("copyInfusion").addEventListener("click", () => {
+      const pieces = entries.map(({slot, piece}) => ({...piece, name: nameOf(slot.id, slot.name)}));
+      copyText(formatSummary(pieces, model.owned, tr, document.documentElement.lang));
+    });
   }
   function render() {
     if (!entries) return;
@@ -139,7 +157,7 @@
     });
   }
 
-  const api = {label, cost, totalCost, shortfall, mount, render};
+  const api = {label, cost, totalCost, shortfall, formatSummary, mount, render};
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else window.SaifKSInfusion = api;
 })();
