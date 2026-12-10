@@ -29,12 +29,15 @@ assert.equal(charms[89].level, 22);
 
 assert.match(page, /id="infusionPanel"/);
 assert.match(page, /src="infusion\.js\?[^"]+"/);
+assert.doesNotMatch(page, /id="infusionCap"/);
 const infusion = require(path.join(directory, "infusion.js"));
 assert.deepEqual(infusion.cost(0, 50), [1275000, 12750, 2550]);
 assert.deepEqual(infusion.cost(0, 80), [5307500, 53075, 10615]);
 assert.deepEqual(infusion.cost(0, 100), [20482500, 204825, 40965]);
 assert.deepEqual(infusion.cost(79, 80), [350000, 3500, 700]);
 assert.deepEqual(infusion.cost(40, 20), [0, 0, 0]);
+assert.deepEqual(infusion.cost(50, 100), [19207500, 192075, 38415]);
+assert.equal(infusion.label("ar", "infusionTab"), "تشريب عتاد الحاكم");
 const fullSet = infusion.totalCost(Array(6).fill({current: 0, target: 50}));
 assert.deepEqual(fullSet, [7650000, 76500, 15300]);
 assert.deepEqual(infusion.shortfall(fullSet, [1000000, 100000, 300]), [6650000, 0, 15000]);
